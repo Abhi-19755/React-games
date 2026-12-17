@@ -1,0 +1,28 @@
+{
+  "name": "@voltgrave/server",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:@voltgrave/shared=../../packages/shared/src/index.ts --outfile=dist/server.js",
+    "start": "node dist/server.js",
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "build:vercel": "esbuild src/vercel.ts --bundle --platform=node --format=esm --target=node22 --minify-syntax --legal-comments=none --external:bufferutil --external:utf-8-validate --alias:@voltgrave/shared=../../packages/shared/src/index.ts --banner:js=\"import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);\" --outfile=../../api/server.mjs"
+  },
+  "devDependencies": {
+    "@colyseus/sdk": "^0.18.10",
+    "@types/compression": "^1.8.1",
+    "@types/express": "^5.0.6",
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "@colyseus/core": "^0.18.30",
+    "@colyseus/schema": "^5.0.53",
+    "@colyseus/ws-transport": "^0.18.5",
+    "@voltgrave/shared": "^0.1.0",
+    "compression": "^1.8.2",
+    "express": "^5.3.0"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "voltgrave",
+  "private": true,
+  "version": "0.6.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "tools/*"
+  ],
+  "engines": {
+    "node": "22.x || 24.x"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @voltgrave/client",
+    "build": "npm run build -w @voltgrave/client",
+    "preview": "npm run preview -w @voltgrave/client",
+    "forge": "npm run forge -w @voltgrave/fighter-forge",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "check": "npm run typecheck && npm run test && npm run build && npm run build:server && npm run build:vercel",
+    "dev:server": "npm run dev -w @voltgrave/server",
+    "build:server": "npm run build -w @voltgrave/server",
+    "start": "npm run start -w @voltgrave/server",
+    "play": "npm run build && npm run build:server && npm start",
+    "build:vercel": "npm run build:vercel -w @voltgrave/server"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
