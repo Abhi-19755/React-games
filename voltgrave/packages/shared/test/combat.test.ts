@@ -47,6 +47,35 @@ describe('hits', () => {
 });
 
 describe('combos', () => {
+  it.each([
+  ['JJJK', ['p1', 'p2', 'p3', 'k2']],
+  ['KJK', ['k1', 'p3', 'k2']],
+  ['JKJK', ['p1', 'k1', 'p3', 'k2']]
+] as const)(
+  'Quillon links Wing Elbow into Comet Tail with %s',
+  (keys, route) => {
+    setup('quillon');
+
+    for (const [i, key] of [...keys].entries()) {
+      tap(
+        key === 'J'
+          ? { punch: true }
+          : { kick: true },
+        i === 0 && key === 'J' ? 10 : 14
+      );
+    }
+
+    run(40);
+
+    expect(started()).toEqual(route);
+
+    expect(
+      of('hit').map(e => e.combo)
+    ).toEqual(
+      route.map((_, i) => i + 1)
+    );
+  }
+);
   const mash = (keys: ('punch' | 'kick')[]) => { for (const k of keys) tap({ [k]: true }, 11); run(40); };
   it('chains punch, punch, punch', () => { mash(['punch', 'punch', 'punch']); expect(started()).toEqual(['p1', 'p2', 'p3']); expect(Math.max(...of('hit').map((e) => e.combo))).toBe(3); });
   it('chains punch, punch, kick into a knockdown', () => { mash(['punch', 'punch', 'kick']); expect(started()).toEqual(['p1', 'p2', 'k2']); expect(of('land')).toHaveLength(1); });

@@ -15,6 +15,12 @@ const PAD: [string, string][] = [['Left stick', 'Move'], ['X and Y', 'Punch and 
 function Controls() {
   const moves = FIGHTERS[useGame((s) => s.fighter)].moves;
   const combos: [string, string][] = [['J J J', `${moves.p1.name}, ${moves.p2.name}, ${moves.p3.name}`], ['J J K', `ends in ${moves.k2.name}, a knockdown`], ['J K K', `${moves.p1.name}, ${moves.k1.name}, ${moves.k2.name}`], ['K J', `${moves.k1.name}, ${moves.p3.name}`], ['Any hit, then U or I', 'cancels into your special or ultimate']];
+  if (moves.p3.chain?.kick === 'k2') {
+  combos.splice(4, 0, [
+    'J J J K · K J K · J K J K',
+    'Wing Elbow into Comet Tail'
+  ]);
+}
   return <>
     <dl className="keys">{CONTROLS.map(([keys, what]) => <div key={what}><dt>{keys.map((k) => <kbd key={k}>{k}</kbd>)}</dt><dd>{what}</dd></div>)}</dl>
     <h3>Combos</h3><dl className="combos">{combos.map(([k, what]) => <div key={k}><dt>{k}</dt><dd>{what}</dd></div>)}</dl>

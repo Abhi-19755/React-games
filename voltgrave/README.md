@@ -66,8 +66,13 @@ Both of you open `http://YOUR-COMPUTER-IP:2567`. One creates a private room and 
 
 On a touchscreen, a stick and buttons appear. Push the stick past its rim to sprint. Gamepad names are for Xbox-style pads; other pads use the buttons in the same positions.
 
-**Combos:** J J J, J J K, J K K, K J and K K. Any strike that connects can be cancelled into U or I. C or K at the end of a roll rises into a low kick.
+**Combos:** J J J, J J K, J K K, K J and K K.
 
+Quillon also links Wing Elbow into Comet Tail with
+J J J K, K J K or J K J K.
+
+Any strike that connects can be cancelled into U or I.
+C or K at the end of a roll rises into a low kick.
 ## Where things go
 
 | Path | Contents |

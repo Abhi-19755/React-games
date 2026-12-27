@@ -95,7 +95,13 @@ function Projectiles({ sim }: { sim: RefObject<ArenaSimulation | null> }) {
     <group ref={orbs}>{Array.from({ length: 8 }, (_, i) => <mesh key={i} geometry={orb} material={glow} visible={false} />)}</group></>;
 }
 
-const NEXT: Record<string, string> = { LeftHand: 'LeftForeArm', RightHand: 'RightForeArm', LeftFoot: 'LeftLeg', RightFoot: 'RightLeg' };
+const NEXT: Record<string, string> = {
+  LeftForeArm: 'LeftArm',
+  LeftHand: 'LeftForeArm',
+  RightHand: 'RightForeArm',
+  LeftFoot: 'LeftLeg',
+  RightFoot: 'RightLeg'
+};
 const POINTS = 14;
 /** A ribbon swept by the striking limb. */
 function Trail({ index, sim }: { index: number; sim: RefObject<ArenaSimulation | null> }) {

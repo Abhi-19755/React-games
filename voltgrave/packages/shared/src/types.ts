@@ -98,7 +98,12 @@ export interface MoveSpec {
   invulnerable?: [number, number];
   heal?: number;
   /** Limb that leaves the swing trail. */
-  limb: 'LeftHand' | 'RightHand' | 'RightFoot' | 'LeftFoot';
+  limb:
+  | 'LeftForeArm'
+  | 'LeftHand'
+  | 'RightHand'
+  | 'RightFoot'
+  | 'LeftFoot';
 }
 
 export interface Projectile { id: number; kind: ProjectileKind; owner: number; position: Vec3; yaw: number; age: number; spec: ProjectileSpec }

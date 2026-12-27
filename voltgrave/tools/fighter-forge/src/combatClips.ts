@@ -31,7 +31,229 @@ export function combatClips(j: Joints, s: ClipStyle, moves: Record<MoveId, MoveS
   });
 
   // A strike is wind-up, contact, a moment held at full reach, and recovery.
-  const strikes: Record<string, (m: MoveSpec) => { wind: Pose; hit: Pose; hold?: Pose; end?: Pose }> = {
+  const strikes: Record<string, (m: MoveSpec) => {
+  wind: Pose;
+  hit: Pose;
+  hold?: Pose;
+  end?: Pose;
+}> = {
+  wingElbow: () => ({
+  wind: P({
+    hips: [0, -cr - 0.09, -0.03],
+    hipsRot: [6, 12, 0],
+    spine: [10, 16, -6],
+    aim: [
+      [0.24, S + 0.05, 0.18],
+      guardAim[1]
+    ],
+    grip: [1, 0],
+    elbows: [
+      [1, 0.3, 0.3],
+      kit.elbows[1]
+    ]
+  }),
+
+  hit: P({
+    hips: [0.03, -cr, 0.18],
+    hipsRot: [8, -38, 0],
+    spine: [6, -24, 5],
+    aim: [
+      [-0.12, S + 0.09, 0.39],
+      [-0.19, S, 0.24]
+    ],
+    grip: [1, 0.85],
+    shrug: 8,
+    elbows: [
+      [1, 0.16, 0.48],
+      kit.elbows[1]
+    ],
+    feet: [
+      foot(sw, 0, sl + 0.14, 0, -22),
+      foot(-sw, 0.045, -sl, 28, -42)
+    ]
+  }),
+
+  hold: P({
+    hips: [0.02, -cr, 0.16],
+    hipsRot: [7, -47, 0],
+    spine: [7, -28, 6],
+    aim: [
+      [-0.21, S + 0.04, 0.35],
+      guardAim[1]
+    ],
+    grip: [1, 0.85],
+    elbows: [
+      [1, 0.08, 0.22],
+      kit.elbows[1]
+    ],
+    feet: [
+      foot(sw, 0, sl + 0.14, 0, -28),
+      foot(-sw, 0.045, -sl, 28, -42)
+    ]
+  })
+}),
+skyWheel: () => ({
+  wind: P({
+    turn: -180,
+    hips: [0, -0.085, 0],
+    hipsRot: [8, -14, 0],
+    spine: [8, -18, 0],
+    feet: [
+      foot(0.03, 0.01, 0.03, 12),
+      foot(-0.13, 0.57 * k, 0.13, 37)
+    ]
+  }),
+
+  hit: P({
+    turn: -354,
+    hips: [0.02, 0.01, 0.07],
+    hipsRot: [-18, 34, 22],
+    spine: [5, 10, -16],
+    aim: [
+      [0.46, S - 0.18, -0.12],
+      [-0.3, S - 0.34, -0.18]
+    ],
+    grip: [0.9, 1],
+    feet: [
+      foot(0.03, 0.02, 0.03, 14, 54),
+      bar(
+        foot(-0.06, 1.38 * k, kick - 0.14, -16, 38),
+        [-1, 0.4, 0.3]
+      )
+    ]
+  }),
+
+  hold: P({
+    turn: -378,
+    hips: [0.03, -0.02, 0.06],
+    hipsRot: [-12, 44, 14],
+    spine: [4, 16, -12],
+    aim: [
+      [0.44, S - 0.16, -0.08],
+      [-0.28, S - 0.32, -0.13]
+    ],
+    grip: [0.9, 1],
+    feet: [
+      foot(0.03, 0.02, 0.03, 14, 60),
+      bar(
+        foot(0.16, 1.12 * k, kick - 0.12, 4, 45),
+        [-1, 0.35, 0.4]
+      )
+    ]
+  }),
+
+  end: {
+    ...base,
+    turn: -360
+  }
+}),
+emberElbow: () => ({
+  wind: P({
+    hips: [0, -cr - 0.17, 0],
+    hipsRot: [12, 14, 0],
+    spine: [14, 10, 6],
+    aim: [
+      [0.23, S - 0.19, 0.28],
+      guardAim[1]
+    ],
+    grip: [1, 0]
+  }),
+
+  hit: P({
+    hips: [0.03, -0.02, 0.15],
+    hipsRot: [2, -34, 0],
+    spine: [-5, -18, 6],
+    aim: [
+      [0.04, S + 0.22, 0.36],
+      guardAim[1]
+    ],
+    grip: [1, 0],
+    elbows: [
+      [1, 0.4, 0.65],
+      kit.elbows[1]
+    ],
+    shrug: 12,
+    feet: [
+      foot(sw, 0, sl + 0.12, 0, -14),
+      foot(-sw, 0.055, -sl, 32, -35)
+    ]
+  })
+}),
+stoneDrop: () => ({
+  wind: P({
+    hips: [0, 0, -0.06],
+    hipsRot: [-8, 14, 0],
+    spine: [-14, 10, 0],
+    aim: [
+      [0.21, S + 0.5, 0.04],
+      [0.02, S + 0.52, 0.05]
+    ],
+    grip: [1, 1],
+    elbows: [
+      [1, 0.1, 0.6],
+      [-1, 0.1, 0.6]
+    ]
+  }),
+
+  hit: P({
+    hips: [0, -cr - 0.21, 0.15],
+    hipsRot: [18, -6, 0],
+    spine: [24, -8, 0],
+    aim: [
+      [0.09, S - 0.36, 0.79],
+      [-0.07, S - 0.34, 0.81]
+    ],
+    grip: [1, 1],
+    feet: [
+      foot(sw + 0.1, 0, sl + 0.15),
+      rear
+    ]
+  }),
+
+  hold: P({
+    hips: [0, -cr - 0.27, 0.16],
+    hipsRot: [22, -6, 0],
+    spine: [28, -8, 0],
+    aim: [
+      [0.08, S - 0.63, 0.69],
+      [-0.08, S - 0.64, 0.71]
+    ],
+    grip: [1, 1],
+    feet: [
+      foot(sw + 0.1, 0, sl + 0.15),
+      rear
+    ]
+  })
+}),
+gravePalm: () => ({
+  wind: P({
+    hips: [0, -cr - 0.18, -0.06],
+    hipsRot: [8, -40, 0],
+    spine: [10, -12, 0],
+    aim: [
+      [0.06, S, 0.5],
+      [-0.26, S - 0.4, 0.08]
+    ],
+    grip: [0.95, 1]
+  }),
+
+  hit: P({
+    hips: [0, -cr, 0.19],
+    hipsRot: [6, 28, 0],
+    spine: [2, 25, 0],
+    aim: [
+      [0.26, S - 0.24, 0.13],
+      [0, S + 0.08, out + 0.28]
+    ],
+    grip: [1, 1],
+    shrug: 8,
+    feet: [
+      foot(sw + 0.04, 0, sl + 0.19, 0, 18),
+      foot(-sw, 0.03, -sl, 23, -4)
+    ]
+  })
+}),
+
     jab: () => ({
       wind: P({ hips: [0, -cr - 0.02, -0.02], hipsRot: [4, -18, 0], spine: [8, -4, 0] }),
       hit: P({ hips: [0, -cr - 0.02, 0.1], hipsRot: [8, -44, 0], spine: [8, -16, 0], aim: [[-0.02, S - 0.02, out + 0.16], guardAim[1]], grip: [1, 0], shrug: 9, feet: [foot(sw, 0, sl + 0.14, 0, 4), rear] }),
@@ -120,6 +342,43 @@ export function combatClips(j: Joints, s: ClipStyle, moves: Record<MoveId, MoveS
       return seq(m.id, m.total, [{ at: 0, pose: base }, { at: at * 0.6, pose: p.wind }, { at, pose: p.hit, snap: true }, { at: at + 5, pose: p.hit }, { at: at + 14, pose: heave, snap: true }, { at: at + 20, pose: heave }, { at: m.total, pose: base }]);
     }
     const hit = m.hits[0]?.from ?? m.projectiles![0].at, held = (m.hits[0]?.to ?? hit + 4) + 1, p = make(m), end = p.end ?? base;
+    if (m.anim === 'skyWheel') {
+  const chamber = P({
+    turn: -370,
+    hips: [0, -cr - 0.05, 0],
+    feet: [
+      front,
+      foot(-0.15, 0.52 * k, 0.16, 34)
+    ]
+  });
+
+  return seq(m.id, m.total, [
+    {
+      at: 0,
+      pose: base
+    },
+    {
+      at: hit * 0.5,
+      pose: p.wind
+    },
+    {
+      at: hit,
+      pose: p.hit
+    },
+    {
+      at: held,
+      pose: p.hold!
+    },
+    {
+      at: held + (m.total - held) * 0.38,
+      pose: chamber
+    },
+    {
+      at: m.total,
+      pose: end
+    }
+  ]);
+}
     return seq(m.id, m.total, [{ at: 0, pose: base }, { at: hit * 0.62, pose: p.wind }, { at: hit, pose: p.hit, snap: true }, { at: held, pose: p.hold ?? p.hit }, { at: m.total, pose: end }]);
   };
   const wide = (y: number, z: number, g = 1): Partial<Pose> => ({ aim: [[0.62, S + y, z], [-0.62, S + y, z]], grip: [g, g] });

@@ -3,7 +3,7 @@ import { FIGHTERS } from './fighters';
 import type { ArenaId, CombatEvent, FighterId, PlayerInput } from './types';
 
 /** Raise this whenever rules, moves or messages change. Mismatched builds would disagree about every hit. */
-export const PROTOCOL = 2;
+export const PROTOCOL = 3;
 export const ROOM = 'duel';
 export const SNAPSHOT_EVERY = 3;
 /** Seconds a dropped player has to come back before the match is forfeited. */
