@@ -1,0 +1,18 @@
+// Short-lived flashes: flares, slams, howls, hits, sparks.
+import { useMemo } from 'react';
+import * as THREE from 'three';
+import { useFrame } from '@react-three/fiber';
+import { heightAt } from './data.js';
+import { live } from '../store.js';
+export function Effects() {
+  const e = useMemo(() => { const g = new THREE.Group(), ring = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); m.visible = false; g.add(m); return m; }), N = 260, p = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)).setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 3), 3)), new THREE.PointsMaterial({ size: 0.16, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); p.frustumCulled = false; g.add(p); const light = new THREE.PointLight('#ff4a2a', 0, 60, 1.6); g.add(light); return { g, ring, p, light, N, parts: [], seen: null, bolt: null }; }, []);
+  useFrame((_, raw) => {
+    const dt = Math.min(raw, 0.1), now = performance.now();
+    for (const f of live.fx) if (!f.done) { f.done = true; const y = heightAt(f.x, f.z), burst = (n, c, s, u, h = 1) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, r = Math.random() * s; e.parts.push({ x: f.x, y: y + h, z: f.z, vx: Math.cos(a) * r, vy: Math.random() * u, vz: Math.sin(a) * r, l: 0.5 + Math.random() * 0.6, c }); } };
+      if (f.kind === 'slam') { burst(70, [1.4, 1.5, 1.7], 9, 6, 0.1); f.R = 6; f.c = '#cfe8ff'; } if (f.kind === 'howl') { f.R = 38; f.c = '#ffb067'; } if (f.kind === 'smell') { f.R = 24; f.c = '#8fe6ff'; } if (f.kind === 'vanish') burst(40, [0.4, 1.2, 1.6], 3, 3); if (f.kind === 'hit') burst(16, [1.5, 1.5, 1.6], 3.5, 3, 1.3); if (f.kind === 'spark') burst(36, [3, 1.8, 0.4], 5, 5, 1.1); if (f.kind === 'beacon') { burst(60, [0.4, 3, 0.9], 4, 12, 2); f.R = 20; f.c = '#5fffa0'; } if (f.kind === 'flare') e.bolt = { x: f.x, y: y + 1.4, z: f.z, dx: -Math.sin(f.yaw), dz: -Math.cos(f.yaw), left: f.d, l: 2.2 }; }
+    const rings = live.fx.filter((f) => f.R && now - f.at < 900).slice(-6); e.ring.forEach((m, i) => { const f = rings[i]; m.visible = !!f; if (!f) return; const t = (now - f.at) / 900; m.position.set(f.x, heightAt(f.x, f.z) + 0.6, f.z); m.scale.setScalar(Math.max(0.1, f.R * Math.sqrt(t))); m.material.color.set(f.c); m.material.opacity = (1 - t) * 0.7; });
+    const b = e.bolt; if (b) { b.l -= dt; const s = Math.min(b.left, 60 * dt); b.left -= s; b.x += b.dx * s; b.z += b.dz * s; b.y += (heightAt(b.x, b.z) + 1.2 - b.y) * Math.min(1, dt * 8); e.light.position.set(b.x, b.y + 0.4, b.z); e.light.intensity = 260 * Math.min(1, b.l) * (0.8 + Math.random() * 0.4); for (let i = 0; i < 3; i++) e.parts.push({ x: b.x, y: b.y, z: b.z, vx: (Math.random() - 0.5) * 3, vy: Math.random() * 3, vz: (Math.random() - 0.5) * 3, l: 0.6, c: [6, 1.2, 0.5] }); if (b.l < 0) { e.bolt = null; e.light.intensity = 0; } }
+    e.parts = e.parts.filter((q) => (q.l -= dt) > 0).slice(-e.N); const P = e.p.geometry.attributes.position, K = e.p.geometry.attributes.color; for (let i = 0; i < e.N; i++) { const q = e.parts[i]; if (!q) { P.setXYZ(i, 0, -9999, 0); continue; } q.vy -= 8 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; P.setXYZ(i, q.x, q.y, q.z); const k = Math.min(1, q.l * 2); K.setXYZ(i, q.c[0] * k, q.c[1] * k, q.c[2] * k); } P.needsUpdate = K.needsUpdate = true;
+  });
+  return <primitive object={e.g} />;
+}

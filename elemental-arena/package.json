@@ -1,0 +1,42 @@
+{
+  "name": "elemental-arena",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev": "pnpm --filter @ea/client dev",
+    "dev:server": "pnpm --filter @ea/server dev",
+    "build": "pnpm --filter @ea/client build && pnpm --filter @ea/server build",
+    "play": "node play.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "balance": "tsx tools/balance/main.ts",
+    "forge": "tsx tools/forge/fighters/main.ts"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "eslint": "^10.17.0",
+    "meshoptimizer": "^1.3.0",
+    "playwright-core": "^1.50.0",
+    "prettier": "^3.10.3",
+    "socket.io-client": "^4.8.1",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0",
+    "tsx": "^4.23.18",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

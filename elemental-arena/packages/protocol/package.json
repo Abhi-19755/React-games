@@ -1,0 +1,1 @@
+{ "name": "@ea/protocol", "version": "0.1.0", "private": true, "type": "module", "main": "src/index.ts", "dependencies": { "@ea/config": "workspace:*", "@ea/simulation": "workspace:*", "zod": "^4.1.0" } }

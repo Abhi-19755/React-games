@@ -1,0 +1,32 @@
+import { AdditiveBlending, DoubleSide, FrontSide, NormalBlending, ShaderMaterial } from 'three';
+import { cloudTexture, yantraTexture } from './textures';
+import { NOISE, world } from './common';
+
+/** Barrier around a fighter: bright rim, moving cells, a pulse when struck and holes as it runs out. */
+export const shieldMaterial = () => new ShaderMaterial({
+  transparent: true, depthWrite: false, side: FrontSide, blending: AdditiveBlending, uniforms: { uTime: world.uTime, uNoise: { value: cloudTexture() }, uColor: { value: [1, 1, 1] }, uFill: { value: 1 }, uHit: { value: 0 }, uIn: { value: 0 }, uCells: { value: 1 } },
+  vertexShader: 'varying vec3 vN,vV,vP; void main(){ vP=position; vec4 w=modelMatrix*vec4(position,1.); vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }',
+  fragmentShader: `varying vec3 vN,vV,vP; uniform float uTime,uFill,uHit,uIn,uCells; uniform vec3 uColor; uniform sampler2D uNoise; ${NOISE} float hex(vec2 p){ p.x*=1.1547; p.y+=mod(floor(p.x),2.)*.5; p=abs(fract(p)-.5); return abs(max(p.x*1.5+p.y,p.y*2.)-1.); }
+    void main(){ float f=pow(1.-max(0.,dot(normalize(vN),vV)),2.3); vec2 uv=vec2(atan(vP.x,vP.z)*1.6,vP.y*2.2); float n=texture2D(uNoise,uv*.22+vec2(uTime*.05,-uTime*.09)).r; float cell=smoothstep(.09,.0,hex(uv*2.2))*uCells*(.3+.7*n); float sweep=smoothstep(.12,0.,abs(fract(vP.y*.45-uTime*.35)-.5)); float hole=smoothstep(1.-uFill-.12,1.-uFill+.05,n*.8+.2); float a=(f*.95+cell*.34+sweep*.07+uHit*(.35+n*.5))*hole*smoothstep(0.,1.,uIn*2.2-(vP.y*.5+.5)); gl_FragColor=vec4(uColor*a,a); }`,
+});
+/** Marks on the ground: warnings that fill up, cracks, burning, freezing and poisoned earth, and spinning yantras. */
+export const groundMaterial = () => new ShaderMaterial({
+  transparent: true, depthWrite: false, side: DoubleSide, blending: NormalBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, uniforms: { uTime: world.uTime, uNoise: { value: cloudTexture() }, uYantra: { value: yantraTexture() }, uColor: { value: [1, 1, 1] }, uKind: { value: 0 }, uCharge: { value: 0 }, uLive: { value: 0 }, uFade: { value: 1 }, uAspect: { value: 1 }, uFriendly: { value: 0 }, uInner: { value: 0 }, uSeed: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  // uKind: 0 circle, 1 line, 2 ring, 3 lasting pool, 4 yantra
+  fragmentShader: /* glsl */ `varying vec2 vUv; uniform sampler2D uNoise,uYantra; uniform float uTime,uKind,uCharge,uLive,uFade,uAspect,uFriendly,uInner,uSeed; uniform vec3 uColor; ${NOISE}
+    void main(){ vec2 p=vUv*2.-1.; float r=length(p), a=0.; vec3 c=uColor; vec2 q=vUv*vec2(1.,uAspect); float n=texture2D(uNoise,q*.6+uSeed).r, n2=texture2D(uNoise,q*1.7-uSeed).g;
+      if(uKind<.5){ if(r>1.) discard; float rim=smoothstep(.93,.97,r)*smoothstep(1.,.985,r), fill=smoothstep(uCharge,uCharge-.06,r)*.3; float an=atan(p.y,p.x); float tick=step(.5,fract(an*6./6.2832*4.+uTime*.4))*smoothstep(.86,.88,r)*smoothstep(.92,.9,r); float warn=(rim*1.1+fill+tick*.5+.08)*(1.-uLive)*(.75+.25*sin(uTime*18.*uCharge)); float cr=smoothstep(.07,.0,abs(n-.5))*smoothstep(1.,.3,r+(n2-.5)*.6); float hot=uLive*(1.-uFade); a=warn*mix(1.,.35,uFriendly); a+=uLive*uFade*(cr*1.2+smoothstep(.9,.1,r+(n-.5)*.5)*.4); c=mix(uColor,mix(vec3(1.5,.18,.05),uColor,uFriendly),1.-uLive); c*=1.+cr*uLive*.9-uLive*.4; }
+      else if(uKind<1.5){ float w=abs(p.x), along=vUv.y; float rim=smoothstep(.86,.93,w)*smoothstep(1.,.97,w)+smoothstep(.012,.0,abs(along-.99)); float warn=(rim+.12+smoothstep(uCharge,uCharge-.03,along)*.25)*(1.-uLive); float jag=w+(texture2D(uNoise,vec2(along*uAspect*.35,uSeed)).g-.5)*1.3; float crack=smoothstep(.42,.05,jag)*step(along,uInner); float glow=smoothstep(.95,.1,jag)*step(along,uInner); a=warn*mix(1.,.3,uFriendly)*step(w,1.)+uLive*uFade*(crack+glow*.45); c=mix(mix(vec3(1.5,.18,.05),uColor,uFriendly)*1.3,mix(uColor*1.5,vec3(.03,.02,.015),crack*(1.-uFade*.35)),uLive); }
+      else if(uKind<2.5){ if(r>1.) discard; float w=.085; float band=smoothstep(w,.0,abs(r-uInner+(n-.5)*.05)); a=band*uFade; c=uColor*(.5+.8*smoothstep(.03,.0,abs(r-uInner))); a+=smoothstep(uInner,uInner-.35,r)*step(r,uInner)*.16*uFade; }
+      else if(uKind<3.5){ float e=smoothstep(1.,.72,r+(n-.5)*.5); float f1=texture2D(uNoise,q*1.1+vec2(uTime*.03,-uTime*.05)).r; float hot=smoothstep(.42,.6,f1+n2*.15); a=e*uFade*(uLive*.95+(1.-uLive)*.35); c=mix(uColor*.12,uColor*1.9,hot); a*=mix(.8,1.,hot); if(uLive<.5) { a+=smoothstep(.93,.97,r)*smoothstep(1.,.985,r)*.9; c=vec3(1.5,.2,.05); } }
+      else { float an=uTime*.5; vec2 m=mat2(cos(an),-sin(an),sin(an),cos(an))*p*.5+.5; float y=texture2D(uYantra,m).r; a=y*uFade*step(r,1.)*smoothstep(0.,.4,uCharge*2.-r); c=uColor*1.15; }
+      gl_FragColor=vec4(c,clamp(a,0.,1.)*step(.001,uFade)); 
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
+/** Expanding shell of force. */
+export const shockwaveMaterial = () => new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending, uniforms: { uColor: { value: [1, 1, 1] }, uAge: { value: 0 }, uNoise: { value: cloudTexture() } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vUv; uniform vec3 uColor; uniform float uAge; uniform sampler2D uNoise; void main(){ float n=texture2D(uNoise,vec2(vUv.x*4.,vUv.y*.5+uAge)).g; float a=pow(1.-uAge,2.)*pow(1.-vUv.y,1.6)*(.45+n); gl_FragColor=vec4(uColor*a,a); }' });
+/** Glowing cores for magical projectiles. */
+export const orbMaterial = () => new ShaderMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { uTime: world.uTime, uNoise: { value: cloudTexture() } }, vertexShader: 'varying vec3 vN,vV,vC; varying vec3 vP; void main(){ vec4 w=modelMatrix*instanceMatrix*vec4(position,1.); vP=position; vN=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal); vV=normalize(cameraPosition-w.xyz); vC=instanceColor; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: 'varying vec3 vN,vV,vC,vP; uniform float uTime; uniform sampler2D uNoise; void main(){ float f=max(0.,dot(normalize(vN),vV)); float n=texture2D(uNoise,vP.xy*.4+uTime*.4).g; vec3 c=vC*(pow(f,1.4)*1.7+pow(1.-f,2.)*.5)*(.6+.8*n)+vec3(1.6)*pow(f,5.); gl_FragColor=vec4(c,f); }' });

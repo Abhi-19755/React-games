@@ -1,0 +1,5 @@
+services:
+  game:
+    build: { context: .., dockerfile: infrastructure/Dockerfile }
+    ports: ["2570:2570"]
+    restart: unless-stopped

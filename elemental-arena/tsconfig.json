@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "lib": ["ES2023", "DOM", "DOM.Iterable"], "module": "ESNext", "moduleResolution": "Bundler",
+    "strict": true, "noUnusedLocals": true, "noUnusedParameters": true, "noFallthroughCasesInSwitch": true,
+    "jsx": "react-jsx", "resolveJsonModule": true, "skipLibCheck": true, "noEmit": true, "allowImportingTsExtensions": true, "types": ["node", "vite/client"],
+    "paths": { "@ea/shared": ["./packages/shared/src/index.ts"], "@ea/config": ["./packages/game-config/src/index.ts"], "@ea/simulation": ["./packages/simulation/src/index.ts"], "@ea/protocol": ["./packages/protocol/src/index.ts"] }
+  },
+  "include": ["apps", "packages", "tools", "tests"],
+  "exclude": ["**/dist", "**/node_modules"]
+}
